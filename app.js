@@ -51,6 +51,7 @@
   ------------------------------------------------------------------ */
   var state = {
     results: {},       // id -> [homeScore, awayScore]
+    names: {},         // tag -> display name (فاضي = نستخدم التاج)
     session: null,     // {email, token}
     activeRound: 1,
     busy: {}
@@ -66,9 +67,15 @@
     if (text !== undefined && text !== null) n.textContent = text;
     return n;
   }
+  function displayName(tag) {
+    var n = state.names[tag];
+    return (typeof n === 'string' && n.trim()) ? n.trim() : tag;
+  }
   function crestText(tag) {
-    var a = tag.replace(/[^A-Za-z0-9]/g, '');
-    return a.slice(0, 2).toUpperCase();
+    var name = displayName(tag);
+    var latin = name.replace(/[^A-Za-z0-9]/g, '');
+    if (latin) return latin.slice(0, 2).toUpperCase();
+    return name.replace(/\s+/g, '').slice(0, 2);
   }
   function crestAlt(tag) {
     var n = 0;
@@ -83,7 +90,7 @@
   function teamNode(tag) {
     var wrap = el('span', 'team');
     wrap.appendChild(crestNode(tag));
-    wrap.appendChild(el('span', 'team-name', tag));
+    wrap.appendChild(el('span', 'team-name', displayName(tag)));
     return wrap;
   }
   function gdText(gd) { return gd > 0 ? '+' + gd : String(gd); }
@@ -169,6 +176,61 @@
         if (r && r.id) map[r.id] = [r.home_score, r.away_score];
       });
       state.results = map;
+    });
+  }
+
+  var NAMES_DOC = 'config/names';
+  function nameKey(tag) { return tag.replace(/[^A-Za-z0-9]/g, '_'); }
+
+  function parseNames(doc) {
+    var out = {};
+    try {
+      var map = doc && doc.fields && doc.fields.names && doc.fields.names.mapValue && doc.fields.names.mapValue.fields;
+      if (!map) return out;
+      CLANS.forEach(function (t) {
+        var f = map[nameKey(t)];
+        if (f && typeof f.stringValue === 'string' && f.stringValue.trim()) out[t] = f.stringValue.trim();
+      });
+    } catch (e) { /* نرجع للتاجات */ }
+    return out;
+  }
+
+  function demoNames() {
+    try {
+      var raw = localStorage.getItem('ccl_demo_names_v1');
+      if (raw) { var p = JSON.parse(raw); if (p && typeof p === 'object') return p; }
+    } catch (e) { /* ignore */ }
+    return {};
+  }
+  function saveDemoNames() {
+    try { localStorage.setItem('ccl_demo_names_v1', JSON.stringify(state.names)); } catch (e) { /* ignore */ }
+  }
+
+  function loadNames() {
+    if (!LIVE) { state.names = demoNames(); return Promise.resolve(); }
+    return apiFetch(FS + '/' + NAMES_DOC + '?key=' + encodeURIComponent(API_KEY)).then(function (doc) {
+      state.names = parseNames(doc);
+    }).catch(function () {
+      // مفيش قراءة (قواعد لسه ما اتظبطتش) → نكمل بالتاجات
+      state.names = {};
+    });
+  }
+
+  function saveNames(map) {
+    if (!LIVE) {
+      state.names = map;
+      saveDemoNames();
+      return Promise.resolve();
+    }
+    var fields = {};
+    CLANS.forEach(function (t) {
+      var v = map[t];
+      if (typeof v === 'string' && v.trim()) fields[nameKey(t)] = { stringValue: v.trim() };
+    });
+    return apiFetch(FS + '/' + NAMES_DOC + '?key=' + encodeURIComponent(API_KEY), {
+      method: 'PATCH',
+      token: state.session && state.session.token,
+      body: { fields: { names: { mapValue: { fields: fields } } } }
     });
   }
 
@@ -457,6 +519,70 @@
   /* ------------------------------------------------------------------
      الرسم: لوحة المسؤول
   ------------------------------------------------------------------ */
+  function namesCard() {
+    var box = el('div', 'names-card');
+    var head = el('div', 'names-head');
+    head.appendChild(el('h3', null, 'أسماء الكلانات'));
+    head.appendChild(el('p', null, 'لو كلان انسحب وجا واحد مكانه، غيّر اسمه من هنا. كل مبارياته ونتايجه بتمشى مع الاسم الجديد لوحده. سيب الخانة فاضية عشان ترجع للتاج الأصلى.'));
+    box.appendChild(head);
+
+    var grid = el('div', 'names-grid');
+    var inputs = {};
+    CLANS.forEach(function (tag) {
+      var row = el('div', 'name-row');
+      row.appendChild(crestNode(tag));
+      row.appendChild(el('span', 'name-tag', tag));
+      var inp = el('input');
+      inp.type = 'text';
+      inp.value = state.names[tag] || '';
+      inp.placeholder = 'الاسم المعروض';
+      inp.maxLength = 28;
+      inp.setAttribute('aria-label', 'اسم كلان ' + tag);
+      inputs[tag] = inp;
+      row.appendChild(inp);
+      grid.appendChild(row);
+    });
+    box.appendChild(grid);
+
+    var foot = el('div', 'names-foot');
+    var status = el('span', 'saved-flag', '');
+    var reset = el('button', 'icon-btn', 'رجوع للتاجات');
+    reset.type = 'button';
+    reset.addEventListener('click', function () {
+      CLANS.forEach(function (tag) { inputs[tag].value = ''; });
+      status.textContent = '';
+    });
+    var save = el('button', 'icon-btn primary', 'حفظ الأسماء');
+    save.type = 'button';
+    save.addEventListener('click', function () {
+      var map = {};
+      CLANS.forEach(function (tag) {
+        var v = inputs[tag].value.trim();
+        if (v && v !== tag) map[tag] = v;
+      });
+      save.disabled = true;
+      status.textContent = 'بيتحفظ...';
+      saveNames(map).then(function () {
+        state.names = map;
+        save.disabled = false;
+        toast('أسماء الكلانات اتحدثت');
+        renderAll();
+        renderAdmin();
+      }).catch(function (err) {
+        save.disabled = false;
+        status.textContent = '';
+        toast(/PERMISSION_DENIED|Missing or insufficient|403/i.test(err.message)
+          ? 'مش مسموح بالحفظ لسه — محتاج قواعد فايربيز تتحدث مرة واحدة'
+          : ('مشكلة في الحفظ: ' + err.message));
+      });
+    });
+    foot.appendChild(status);
+    foot.appendChild(reset);
+    foot.appendChild(save);
+    box.appendChild(foot);
+    return box;
+  }
+
   function renderAdmin() {
     var root = $('#adminRoot');
     root.innerHTML = '';
@@ -486,6 +612,7 @@
     prog.appendChild(bar);
     prog.appendChild(el('span', null, played + ' من ' + TOTAL + ' مباراة'));
     card.appendChild(prog);
+    card.appendChild(namesCard());
 
     var tabs = el('div', 'round-tabs');
     for (var ri = 1; ri <= 5; ri++) {
@@ -753,7 +880,7 @@
   function boot() {
     showModeNotice();
     restoreSession();
-    loadResults().then(function () {
+    Promise.all([loadResults().catch(function (e) { throw e; }), loadNames()]).then(function () {
       renderAll();
       applyRoute();
       if (!LIVE && location.search.indexOf('demo=admin') !== -1 && !state.session) {
