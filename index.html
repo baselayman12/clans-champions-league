@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLANS CHAMPIONS LEAGUE</title>
+<meta name="description" content="دوري الكلانات — الترتيب، المباريات والنتائج">
+<meta name="theme-color" content="#050d24">
+<link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">
+      <img class="brand-crest" src="logo.jpg" alt="شعار CLANS CHAMPIONS LEAGUE">
+      <span class="brand-text">
+        <strong>CLANS</strong>
+        <span>CHAMPIONS LEAGUE</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="أقسام الموقع">
+      <a href="#standings">الترتيب</a>
+      <a href="#fixtures">المباريات</a>
+      <a href="#results">النتائج</a>
+      <a href="#knockout">الإقصائية</a>
+    </nav>
+    <a class="admin-link" href="#admin" id="adminLink">دخول المسؤول</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">الموسم الأول · 2026</span>
+        <h1>CLANS<br><span>CHAMPIONS LEAGUE</span></h1>
+        <p class="hero-sub">16 كلان، 5 جولات، وطريق واحد للقب. كل مباراة بتفرق.</p>
+        <div class="hero-chips">
+          <span class="chip"><b>16</b> كلان</span>
+          <span class="chip"><b>5</b> جولات</span>
+          <span class="chip"><b>40</b> مباراة</span>
+          <span class="chip"><b>8</b> مراكز تأهل</span>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="#standings">شوف الترتيب</a>
+          <a class="btn btn-ghost" href="#fixtures">جدول المباريات</a>
+        </div>
+      </div>
+      <div class="hero-crest">
+        <div class="crest-ring"></div>
+        <img src="logo.jpg" alt="كأس CLANS CHAMPIONS LEAGUE">
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="notice" id="modeNotice" hidden></div>
+
+    <section class="section" id="standings">
+      <div class="section-head">
+        <div>
+          <span class="section-label">دور المجموعات</span>
+          <h2>ترتيب الكلانات</h2>
+        </div>
+        <div class="section-meta" id="standingsMeta"></div>
+      </div>
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="standings" id="standingsTable">
+            <thead>
+              <tr>
+                <th class="col-pos">#</th>
+                <th class="col-team">الكلان</th>
+                <th>لعب</th>
+                <th>فوز</th>
+                <th>تعادل</th>
+                <th>خسارة</th>
+                <th>له</th>
+                <th>عليه</th>
+                <th>الفرق</th>
+                <th class="col-pts">نقاط</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><i class="dot dot-q"></i> المراكز 1 – 8 تتأهل لدور الثمانية</span>
+          <span class="legend-item"><i class="dot dot-out"></i> المراكز 9 – 16 خارج المنافسة</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="fixtures">
+      <div class="section-head">
+        <div>
+          <span class="section-label">5 جولات</span>
+          <h2>جدول المباريات</h2>
+        </div>
+        <div class="section-meta" id="fixturesMeta"></div>
+      </div>
+      <div class="rounds" id="rounds"></div>
+    </section>
+
+    <section class="section" id="results">
+      <div class="section-head">
+        <div>
+          <span class="section-label">النتائج</span>
+          <h2>النتائج المسجّلة</h2>
+        </div>
+        <div class="section-meta" id="resultsMeta"></div>
+      </div>
+      <div class="rounds" id="resultsList"></div>
+    </section>
+
+    <section class="section" id="knockout">
+      <div class="section-head">
+        <div>
+          <span class="section-label">المرحلة التالية</span>
+          <h2>الأدوار الإقصائية</h2>
+        </div>
+      </div>
+      <div class="card bracket-card">
+        <div class="bracket-head">
+          <span class="badge-soon">تُعلن بعد اكتمال دور المجموعات</span>
+          <p>مكانها محفوظ هنا. جدول دور الثمانية والأدوار اللي بعده بيتحدد بعد آخر جولة، وسيتم نشره على نفس الصفحة.</p>
+        </div>
+        <div class="bracket-title">دور الثمانية · المتأهلون الحاليون</div>
+        <div class="bracket-slots" id="bracketSlots"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="section admin-section" id="admin" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="section-label">للمنظّم</span>
+          <h2>لوحة إدخال النتائج</h2>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="#top" id="backToSite">رجوع للموقع</a>
+      </div>
+      <div id="adminRoot"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <img src="logo.jpg" alt="">
+      <div>
+        <strong>CLANS CHAMPIONS LEAGUE</strong>
+        <span>دوري الكلانات · الموسم الأول 2026</span>
+      </div>
+    </div>
+    <div class="made-by">Made By <b>Basel</b></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
