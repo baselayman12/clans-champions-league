@@ -18,7 +18,7 @@
 3. من القائمة الجانبية: **Build → Firestore Database → Create database** → اختار **Production mode** → **Next** → اختار مكان السيرفر (europe-west) → **Create**.
 4. تاب **Rules** جوه Firestore → امسح اللي مكتوب → الصق كل اللي في `firestore-rules.txt` → **Publish**.
 5. **Build → Authentication → Get started** → تاب **Sign-in method** → **Email/Password** → **Enable** → **Save**.
-6. تاب **Users** → **Add user** → البريد `ramyessa21@gmail.com` + كلمة مرور مؤقتة → **Add user**.
+6. تاب **Users** → **Add user** → اكتب بريد المنظّم + كلمة مرور مؤقتة → **Add user**.
 7. دوس على ترس **Project settings** → انزل تحت **Your apps** → دوس أيقونة الويب `</>` → اسم التطبيق `site` → **Register app**.
 8. هتلاقي `firebaseConfig` فيه `apiKey` و `projectId` — انسخهم.
 9. افتح `config.js` وحط القيمتين بين علامات التنصيص.
