@@ -10,5 +10,5 @@ window.CCL_CONFIG = {
   firebaseProjectId: "clans-champions-league",
 
   // اختياري: لو حطيت بريد المنظّم هنا، بيتكتب لوحده في خانة الدخول
-  adminEmail: "ramyessa21@gmail.com"
+  adminEmail: ""
 };
